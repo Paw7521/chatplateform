@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Chat</title>
+
+<style>
+body{
+    margin:0;
+    background:#ece5dd;
+    font-family:Arial;
+}
+
+header{
+    background:#075e54;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+}
+
+#chat{
+    height:70vh;
+    overflow:auto;
+    padding:15px;
+}
+
+.msg{
+    background:white;
+    padding:10px;
+    margin:10px 0;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,.2);
+}
+
+.time{
+    color:gray;
+    font-size:12px;
+    margin-top:5px;
+}
+
+footer{
+    display:flex;
+    gap:5px;
+    padding:10px;
+    background:white;
+}
+
+input[type=text]{
+    flex:1;
+    padding:10px;
+}
+
+button{
+    background:#25d366;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    cursor:pointer;
+}
+
+audio{
+    width:100%;
+    margin-top:10px;
+}
+</style>
+
+</head>
+<body>
+
+<header>💬 Mini Chat</header>
+
+<div id="chat"></div>
+
+<footer>
+
+<input id="msg" type="text" placeholder="Type message">
+
+<input type="file" id="mp3" accept="audio/*">
+
+<button onclick="send()">Send</button>
+
+<button onclick="clearChat()">Clear</button>
+
+</footer>
+
+<script>
+
+let chat=document.getElementById("chat");
+
+load();
+
+function send(){
+
+let text=document.getElementById("msg").value;
+
+let file=document.getElementById("mp3").files[0];
+
+let reader=new FileReader();
+
+if(file){
+
+reader.onload=function(){
+
+save(text,reader.result);
+
+}
+
+reader.readAsDataURL(file);
+
+}else{
+
+save(text,null);
+
+}
+
+document.getElementById("msg").value="";
+document.getElementById("mp3").value="";
+
+}
+
+function save(text,audio){
+
+let chats=JSON.parse(localStorage.getItem("chat"))||[];
+
+chats.push({
+
+text:text,
+
+audio:audio,
+
+time:new Date().toLocaleTimeString()
+
+});
+
+localStorage.setItem("chat",JSON.stringify(chats));
+
+load();
+
+}
+
+function load(){
+
+chat.innerHTML="";
+
+let chats=JSON.parse(localStorage.getItem("chat"))||[];
+
+chats.forEach(c=>{
+
+chat.innerHTML+=`
+
+<div class="msg">
+
+<div>${c.text}</div>
+
+${c.audio?`<audio controls src="${c.audio}"></audio>`:""}
+
+<div class="time">${c.time}</div>
+
+</div>
+
+`;
+
+});
+
+chat.scrollTop=chat.scrollHeight;
+
+}
+
+function clearChat(){
+
+localStorage.removeItem("chat");
+
+load();
+
+}
+
+</script>
+
+</body>
+</html>
